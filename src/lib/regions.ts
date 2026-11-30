@@ -44,7 +44,7 @@ export function regionOf(country: string): Region {
     return 'Europe';
   }
   if (['South Africa', 'Israel', 'United Arab Emirates', 'Kenya', 'Ghana', 'Nigeria', 'Egypt', 'Morocco', 'Lebanon', 'Jordan', 'Qatar', 'Ethiopia', 'Tunisia', 'Saudi Arabia', 'Oman', 'Turkey', 'Kuwait', 'Bahrain', 'Tanzania', 'Rwanda', 'Uganda'].includes(country)) return 'Africa & Middle East';
-  if (['India', 'China', 'Japan', 'South Korea', 'Taiwan', 'Thailand', 'Vietnam', 'Laos', 'Myanmar', 'Indonesia', 'Australia', 'New Zealand'].includes(country)) return 'Asia-Pacific';
+  if (['India', 'China', 'Japan', 'South Korea', 'Taiwan', 'Thailand', 'Vietnam', 'Laos', 'Myanmar', 'Indonesia', 'Australia', 'New Zealand', 'Philippines'].includes(country)) return 'Asia-Pacific';
   return 'Asia-Pacific';
 }
 
