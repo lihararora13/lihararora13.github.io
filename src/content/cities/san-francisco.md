@@ -12,6 +12,6 @@ is the city where vegan sushi stopped being a punchline, where a
 Michelin-noted izakaya builds rolls out of tomato and mountain yam, and
 where your next taco might come with a side of live Andean flute music.
 We cross-checked a dozen local guides, food press roundups, and review
-sentiment to land on eight spots that keep winning, from the Outer Sunset
+sentiment to land on twelve spots that keep winning, from the Outer Sunset
 to North Beach. Bring a jacket, bring an appetite, leave your fish excuses
 at the Golden Gate.

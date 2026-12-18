@@ -1,7 +1,7 @@
 ---
 name: "Om Sabor"
 city: "san-francisco"
-rank: 6
+rank: 8
 movement: "new"
 cuisine: ["Latin", "Mexican", "Fusion"]
 price: 2

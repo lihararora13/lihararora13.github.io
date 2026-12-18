@@ -1,7 +1,7 @@
 ---
 name: "Peña Pachamama"
 city: "san-francisco"
-rank: 8
+rank: 10
 movement: "new"
 cuisine: ["Bolivian", "Latin", "Organic"]
 price: 2

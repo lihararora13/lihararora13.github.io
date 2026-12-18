@@ -1,7 +1,7 @@
 ---
 name: "Cafe Flora"
 city: "seattle"
-rank: 2
+rank: 4
 movement: "new"
 cuisine: ["American", "Vegetarian"]
 price: 2

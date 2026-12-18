@@ -1,7 +1,7 @@
 ---
 name: "Judahlicious"
 city: "san-francisco"
-rank: 5
+rank: 7
 movement: "new"
 cuisine: ["Raw", "Juice Bar", "Health Food"]
 price: 1

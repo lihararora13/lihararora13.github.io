@@ -1,7 +1,7 @@
 ---
 name: "Kati Vegan Thai"
 city: "seattle"
-rank: 3
+rank: 5
 movement: "new"
 cuisine: ["Thai"]
 price: 1
