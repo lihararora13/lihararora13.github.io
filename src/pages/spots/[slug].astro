@@ -19,21 +19,20 @@ const verified = spot.data.lastVerified.toISOString().slice(0, 10);
 ---
 
 <Base title={spot.data.name} description={spot.data.summary}>
+  <div class="spot-layout">
   <div class="detail-head">
     <p class="eyebrow">Pick #{String(spot.data.rank).padStart(3, '0')} · <a href={`/cities/${spot.data.city}/`}>{city?.data.title}</a></p>
     <h1>{spot.data.name}</h1>
-    <p>
+    <p class="tags">
       {spot.data.rank === 1 && <span class="tag top">Editor's pick</span>}
       <span class={`tag ${spot.data.veganStatus === 'all-vegan' ? '' : 'friendly'}`}>
         {spot.data.veganStatus === 'all-vegan' ? '100% vegan' : 'Vegan-friendly'}
       </span>
       <span class="tag plain">{priceMarks(spot.data.price)}</span>
     </p>
-    <div class="btn-row">
-      <button class="btn" id="tasted-btn" data-slug={spot.id.replace(/\.mdx?$/, '')}>Been here? Mark it tasty</button>
-    </div>
   </div>
-
+  <aside class="receipt">
+    <img src="/art/market.webp" width="480" height="186" alt=""/>
   <dl class="facts">
     <div><dt>Cuisine</dt><dd>{spot.data.cuisine.join(', ')}</dd></div>
     <div><dt>Neighborhood</dt><dd>{spot.data.neighborhood}</dd></div>
@@ -42,6 +41,12 @@ const verified = spot.data.lastVerified.toISOString().slice(0, 10);
     <div><dt>Last checked</dt><dd>{verified}</dd></div>
   </dl>
 
+    <div class="btn-row">
+      <button class="btn" id="tasted-btn" data-slug={spot.id.replace(/\.mdx?$/, '')}>Been here? Mark it tasty</button>
+    </div>
+  </aside>
+
+  <div class="spot-copy">
   <div class="section-head"><h2>Why we love it</h2></div>
   <div class="rundown">
     <Content />
@@ -57,6 +62,7 @@ const verified = spot.data.lastVerified.toISOString().slice(0, 10);
     {spot.data.sources.map((s) => <li><a href={s}>{s}</a></li>)}
   </ul>
 
+  </div></div>
   <script>
     const btn = document.getElementById('tasted-btn');
     const slug = btn.dataset.slug;
@@ -64,8 +70,11 @@ const verified = spot.data.lastVerified.toISOString().slice(0, 10);
       const has = window.VP.has(slug);
       btn.textContent = has ? '✓ Tasty — undo' : 'Been here? Mark it tasty';
       btn.classList.toggle('solid', has);
+      btn.setAttribute('aria-pressed',String(has));
     };
     btn.addEventListener('click', () => { window.VP.toggle(slug); paint(); });
+    window.addEventListener("pageshow", paint);
+    window.addEventListener("storage", paint);
     paint();
   </script>
 </Base>

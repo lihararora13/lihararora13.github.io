@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="30" fill="#2F8F5B"/>
-  <circle cx="32" cy="32" r="29" fill="none" stroke="#22392B" stroke-width="2"/>
-  <text x="32" y="43" font-size="30" text-anchor="middle">🌱</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 50">
+ <path fill="#104b35" d="M23 49C17 43 2 31 2 21a21 21 0 1 1 42 0c0 11-14 22-21 28"/>
+ <path fill="#fff9ed" d="M23 36C18 28 9 27 9 15c9 0 16 7 14 21"/>
+ <path fill="#b9dc70" d="M24 25Q20 10 37 9Q36 21 24 25"/>
 </svg>

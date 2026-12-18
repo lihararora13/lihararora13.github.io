@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { REGIONS, REGION_BLURBS, regionOf, regionSlug } from '../../lib/regions';
@@ -43,6 +44,7 @@ const newThisMonth = live.filter((c) => {
 ---
 
 <Base title={`${region} vegan guides`} description={`${live.length} ranked vegan city guides in ${region}. ${REGION_BLURBS[region]}`}>
+  <div class="hub"><div>
   <p class="eyebrow"><a href="/#regions">All regions</a> / Region guide</p>
   <h1 class="hero">{region}</h1>
   <p class="lede">{REGION_BLURBS[region]}</p>
@@ -52,25 +54,26 @@ const newThisMonth = live.filter((c) => {
     {soon.length > 0 && <div><strong>{soon.length}</strong><span>Coming soon</span></div>}
   </div>
 
+  </div><img src={`/art/${regionSlug(region)}.webp`} width="400" height="246" alt=""/></div>
   {newThisMonth.length > 0 && (
-    <p class="hub-new">
-      <strong>New this month:</strong>{' '}
-      {newThisMonth.map((c) => c.data.title).join(', ')} — freshly verified and on the list.
-    </p>
+    <details class="hub-new">
+      <summary>New this month: {newThisMonth.length} cities <Icon name="down" size={18}/></summary>
+      <p>{newThisMonth.map((c,i) => <>{i>0 && ', '}<a href={`/cities/${slugOf(c)}/`}>{c.data.title}</a></>)} — freshly verified and on the list.</p>
+    </details>
   )}
 
-  <div class="section-head">
+  <div class="heading hub-heading"><div>
     <h2>The index</h2>
     <p class="sub">Every {region} guide, on the map first. Search, switch to the list, or hop regions.</p>
   </div>
 
   <div class="view-toggle" role="group" aria-label="View as map or list">
-    <button class="btn active" id="view-map" aria-pressed="true">Map</button>
-    <button class="btn" id="view-list" aria-pressed="false">List</button>
-  </div>
+    <button id="view-map" aria-pressed="true"><Icon name="map" size={17}/> Map</button>
+    <button id="view-list" aria-pressed="false"><Icon name="list" size={17}/> List</button>
+  </div></div>
 
-  <div class="city-tools">
-    <input id="city-search" type="search" placeholder="Search cities… (e.g. paris, texas)" aria-label="Search cities" />
+  <div class="filters">
+    <div class="small-search"><Icon name="search"/><input id="city-search" type="search" placeholder="Search cities… (e.g. paris, texas)" aria-label="Search cities" /></div>
     <div class="region-chips" role="group" aria-label="Browse other regions">
       <a class="chip" href="/#regions">All</a>
       {REGIONS.map((r) => (
@@ -79,14 +82,14 @@ const newThisMonth = live.filter((c) => {
     </div>
   </div>
 
-  <div id="region-map" data-region={region}></div>
+  <div class="atlas" id="region-map" data-region={region}></div>
 
   <div id="city-grid" hidden>
     {live.map((c, i) => (
       <article
         class="index-row city-card"
-        data-name={c.data.title.toLowerCase()}
-        data-country={c.data.country.toLowerCase()}
+        data-name={c.data.title} data-lat={c.data.lat} data-lng={c.data.lng}
+        data-country={c.data.country}
         data-region={region}
       >
         <span class="index-num">{String(i + 1).padStart(2, '0')}</span>
@@ -101,8 +104,8 @@ const newThisMonth = live.filter((c) => {
     {soon.map((c) => (
       <article
         class="index-row city-card"
-        data-name={c.data.title.toLowerCase()}
-        data-country={c.data.country.toLowerCase()}
+        data-name={c.data.title} data-lat={c.data.lat} data-lng={c.data.lng}
+        data-country={c.data.country}
         data-region={region}
       >
         <span class="index-num">–</span>
@@ -118,108 +121,34 @@ const newThisMonth = live.filter((c) => {
   <p class="no-results" id="city-no-results" hidden>No city matches that search. Try another craving?</p>
 
   <script>
-    const data = JSON.parse(document.getElementById('vp-data').textContent || '{}');
-    const mapEl = document.getElementById('region-map');
-    const regionName = mapEl ? mapEl.dataset.region : '';
-    const grid = document.getElementById('city-grid');
-
-    // ---- city search (filters this hub's list) ----
-    const citySearch = document.getElementById('city-search');
-    const cityCards = grid ? Array.from(grid.querySelectorAll('.city-card')) : [];
-    const cityNoResults = document.getElementById('city-no-results');
-    function applyCityFilter() {
-      const q = (citySearch.value || '').trim().toLowerCase();
-      // A search is a list job: switch off the map so the filtered rows show.
-      if (q) showList();
-      let shown = 0;
-      cityCards.forEach((card) => {
-        const hay = card.dataset.name + ' ' + card.dataset.country;
-        const ok = !q || hay.includes(q);
-        card.style.display = ok ? '' : 'none';
-        if (ok) shown++;
+    import {atlas,cityData,normalize} from '../../scripts/maps.js';
+    const map=document.querySelector('#region-map');
+    const grid=document.querySelector('#city-grid');
+    const input=document.querySelector('#city-search');
+    const mapButton=document.querySelector('#view-map');
+    const listButton=document.querySelector('#view-list');
+    const rows=[...grid.querySelectorAll('.city-card')];
+    let updateMap;
+    function filter() {
+      const q=normalize(input.value);
+      const visible=rows.filter(row=>{
+        row.hidden=!normalize(row.dataset.name+' '+row.dataset.country).includes(q);
+        return !row.hidden;
       });
-      if (cityNoResults) cityNoResults.hidden = shown > 0;
+      document.querySelector('#city-no-results').hidden=visible.length>0;
+      return visible.filter(row=>row.querySelector('a')).map(cityData);
     }
-    if (citySearch) citySearch.addEventListener('input', applyCityFilter);
-
-    // ---- map / list toggle (Leaflet loads lazily, only when asked for) ----
-    const btnList = document.getElementById('view-list');
-    const btnMap = document.getElementById('view-map');
-    let map = null;
-    let leafletLoading = null;
-
-    function loadLeaflet() {
-      if (window.L) return Promise.resolve();
-      if (!leafletLoading) {
-        leafletLoading = new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-          s.onload = resolve;
-          s.onerror = () => reject(new Error('Leaflet failed to load'));
-          document.head.appendChild(s);
-        });
-      }
-      return leafletLoading;
+    function show(on) {
+      map.hidden=!on;
+      grid.hidden=on;
+      mapButton.setAttribute('aria-pressed',String(on));
+      listButton.setAttribute('aria-pressed',String(!on));
+      if(on && updateMap)updateMap(filter());
     }
-
-    function initMap() {
-      const pins = (data.cities || []).filter(
-        (c) => c.region === regionName && c.status === 'live' && c.lat != null && c.lng != null
-      );
-      map = window.L.map('region-map', { scrollWheelZoom: false });
-      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      }).addTo(map);
-      const bounds = [];
-      pins.forEach((c) => {
-        const marker = window.L.marker([c.lat, c.lng], {
-          icon: window.L.divIcon({
-            className: 'vp-pin',
-            html: '<span></span>',
-            iconSize: [18, 18],
-            iconAnchor: [9, 9],
-          }),
-        }).addTo(map);
-        marker.bindPopup(
-          '<a href="/cities/' + c.slug + '/"><strong>' + c.title + '</strong></a><br>' + c.country
-        );
-        bounds.push([c.lat, c.lng]);
-      });
-      if (bounds.length) map.fitBounds(bounds, { padding: [28, 28] });
-      else map.setView([20, 0], 2);
-    }
-
-    async function showMap() {
-      mapEl.hidden = false;
-      grid.hidden = true;
-      btnMap.classList.add('active');
-      btnMap.setAttribute('aria-pressed', 'true');
-      btnList.classList.remove('active');
-      btnList.setAttribute('aria-pressed', 'false');
-      try {
-        await loadLeaflet();
-        if (!map) initMap();
-        else map.invalidateSize();
-      } catch (e) {
-        mapEl.innerHTML = '<p class="no-results">The map could not load. The list below is still here.</p>';
-        grid.hidden = false;
-      }
-    }
-
-    function showList() {
-      mapEl.hidden = true;
-      grid.hidden = false;
-      btnList.classList.add('active');
-      btnList.setAttribute('aria-pressed', 'true');
-      btnMap.classList.remove('active');
-      btnMap.setAttribute('aria-pressed', 'false');
-    }
-
-    if (btnMap) btnMap.addEventListener('click', showMap);
-    if (btnList) btnList.addEventListener('click', showList);
-
-    // Map is the default view: initialise it on load, like the city pages.
-    showMap();
+    mapButton.onclick=()=>show(true);
+    listButton.onclick=()=>show(false);
+    input.oninput=()=>{filter();show(false);};
+    atlas(map,filter()).then(update=>{updateMap=update;if(!map.hidden)update(filter());})
+      .catch(()=>{show(false);mapButton.disabled=true;});
   </script>
 </Base>

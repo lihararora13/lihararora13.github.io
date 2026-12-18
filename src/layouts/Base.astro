@@ -1,70 +1,73 @@
 ---
 import '../styles/global.css';
-import { getCollection } from 'astro:content';
-import { regionOf } from '../lib/regions';
+import Icon from '../components/Icon.astro';
+import Brand from '../components/Brand.astro';
 
 interface Props {
   title: string;
   description?: string;
   fullBleed?: boolean;
 }
-
 const { title, description = 'The best vegan food in every city. Short lists, strong opinions, zero filler.', fullBleed = false } = Astro.props;
-
-const cities = await getCollection('cities');
-const slugOf = (e) => e.id.replace(/\.mdx?$/, '');
-const vpData = {
-  cities: cities.map((c) => ({
-    slug: slugOf(c),
-    title: c.data.title,
-    country: c.data.country,
-    region: regionOf(c.data.country),
-    status: c.data.status,
-    lat: c.data.lat ?? null,
-    lng: c.data.lng ?? null,
-  })),
-};
+const method = Astro.url.pathname.startsWith('/methodology');
 ---
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>{title} · vegan.place</title>
-    <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="description" content={description}/>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+    <link rel="preload" href="/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin/>
+    <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin/>
+    {fullBleed && <link rel="preload" href="/fonts/fraunces-latin-full-italic.woff2" as="font" type="font/woff2" crossorigin/>}
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-head">
-      <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="" /> vegan.place</a>
-      <nav>
-        <a href="/">Cities</a>
-        <a href="/methodology">How we pick</a>
-      </nav>
+      <div class="wrap mast">
+        <Brand/>
+        <nav id="navigation" aria-label="Main">
+          <a href="/#map">Map</a>
+          <a href="/#cities">Cities</a>
+          <a href="/#regions">Regions</a>
+          <a href="/methodology/" aria-current={method?'page':undefined}>How we pick</a>
+        </nav>
+        <button class="btn surprise" id="surprise-me" type="button"><Icon name="dice"/>Surprise me</button>
+        <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><Icon name="menu" size={24}/><Icon name="close" size={24}/></button>
+      </div>
     </header>
-
-    <main class={fullBleed ? 'explorer-main' : undefined}>
-      <slot />
-    </main>
-
-    {!fullBleed && (
-      <footer>
-        <p><span class="foot-brand"><img class="brand-mark" src="/favicon.svg" alt="" /> vegan.place</span></p>
-        <p>A field guide to the best vegan food in every city. No ads. No pay-to-play. Just the good stuff, re-checked monthly.</p>
-        <p class="fine">psst — the konami code makes it rain vegetables.</p>
-      </footer>
-    )}
-
-    <script type="application/json" id="vp-data" set:html={JSON.stringify(vpData)} />
-
+    <main id="main" class={fullBleed?'home':'wrap interior'}><slot/></main>
+    <footer>
+      <div class="wrap foot">
+        <Brand/>
+        <div>
+          <p>A field guide to the best vegan food in every city. No ads. No pay-to-play. Just the good stuff, re-checked monthly.</p>
+          <p class="fine">psst — the konami code makes it rain vegetables.</p>
+        </div>
+        <a href="/methodology/">How we pick <Icon name="arrow" size={16}/></a>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector('#menu');
+      const toggle = (open) => {
+        menu.setAttribute('aria-expanded',String(open));
+        document.querySelector('#navigation').classList.toggle('open',open);
+      };
+      document.addEventListener('click', event => toggle(menu.contains(event.target) && menu.getAttribute('aria-expanded')==='false'));
+      document.addEventListener('keydown', event => {
+        if (event.key==='Escape' && menu.getAttribute('aria-expanded')==='true') {toggle(false);menu.focus();}
+      });
+      document.querySelector('#surprise-me').addEventListener('click', async () => {
+        const rows = [...document.querySelectorAll('.panel-row')];
+        if (rows.length) { location.assign(rows[Math.floor(Math.random()*rows.length)].href);return; }
+        try {
+          const ids = await (await fetch('/cities.json')).json();
+          location.assign('/cities/'+ids[Math.floor(Math.random()*ids.length)]+'/');
+        } catch { location.assign('/#cities'); }
+      });
+    </script>
     <script is:inline>
       // ---- tried-it tracker (localStorage, no accounts) ----
       // Classic inline script on purpose: it must run during parsing, before
@@ -72,7 +75,8 @@ const vpData = {
       window.VP = {
         key: 'vp-tasted-v1',
         get() {
-          try { return JSON.parse(localStorage.getItem(this.key)) || []; }
+          if (this.session) return this.session;
+          try { const saved = JSON.parse(localStorage.getItem(this.key)); return Array.isArray(saved) ? saved : []; }
           catch { return []; }
         },
         has(slug) { return this.get().includes(slug); },
@@ -80,7 +84,7 @@ const vpData = {
           const t = this.get();
           const i = t.indexOf(slug);
           if (i >= 0) t.splice(i, 1); else t.push(slug);
-          localStorage.setItem(this.key, JSON.stringify(t));
+          try { localStorage.setItem(this.key, JSON.stringify(t)); } catch { this.session = t; }
           return i < 0;
         },
       };
@@ -108,15 +112,6 @@ const vpData = {
         if (pos === seq.length) { pos = 0; veggieRain(); }
       });
 
-      // ---- first-visit sprinkle (once per device) ----
-      try {
-        if (!localStorage.getItem('vp-seen-v1')) {
-          localStorage.setItem('vp-seen-v1', '1');
-          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setTimeout(() => veggieRain(25), 1000);
-          }
-        }
-      } catch (e) { /* storage unavailable: no sprinkle */ }
     </script>
   </body>
 </html>
