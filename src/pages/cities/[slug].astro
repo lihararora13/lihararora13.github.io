@@ -20,7 +20,7 @@ const targets = allSpots
   .filter((s) => s.data.city === citySlug)
   .sort((a, b) => a.data.rank - b.data.rank);
 
-const movementLabel = { new: 'New!', up: 'Climbing ↑', down: 'Slipping ↓', same: '' };
+const movementLabel = { new: '', up: 'Climbing ↑', down: 'Slipping ↓', same: '' };
 const movementClass = { new: '', up: '', down: 'plain', same: '' };
 const priceMarks = (n) => '$'.repeat(n);
 ---
