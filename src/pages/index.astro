@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import Poster from '../components/Poster.astro';
-import { linesOf, POSTERS } from '../lib/art.js';
+import { linesOf } from '../lib/art.js';
 import { getCollection } from 'astro:content';
 import { REGIONS, regionOf, regionSlug } from '../lib/regions';
 
@@ -57,12 +56,6 @@ const sorted = live.map(c=>({...c.data,slug:c.id.replace(/\.mdx?$/,''),region:re
       <button class="chip" id="out" type="button" hidden>Whole world</button>
     </div>
     <p class="world-say" id="say" role="status"></p>
-  </section>
-  <section id="posters" class="wrap posters">
-    <div class="heading"><h2>Fresh off the press</h2><i></i></div>
-    <div class="poster-wall">
-      {POSTERS.map(slug => { const c = sorted.find(x => x.slug === slug); return c && <Poster {...c}/>; })}
-    </div>
   </section>
   <section id="regions" class="wrap regions">
     <div class="heading"><h2>Explore by region</h2><i></i>
