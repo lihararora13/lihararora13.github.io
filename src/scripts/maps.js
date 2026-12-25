@@ -1,6 +1,6 @@
 // All map code and the world outline live on this site. Load street tiles only at closer zooms.
 let library;
-function leaflet() {
+export function leaflet() {
   return library ??= new Promise((resolve,reject) => {
     const css = document.createElement('link');
     css.rel = 'stylesheet'; css.href = '/leaflet/leaflet.css';
@@ -63,7 +63,7 @@ export async function atlas(el, locations, city=false) {
       const p=items[0], n=items.length;
       const centre=[p.lat,p.lng];
       const label=n>1?n+(city?' spots':' cities'):p.name;
-      const m=L.marker(centre,{title:label,icon:L.divIcon({className:'pin'+(n>1?' cluster':''),html:'<span>'+(n>1?n:p.rank??'')+'</span>',iconSize:[32,32]})}).addTo(markers);
+      const m=L.marker(centre,{title:label,icon:L.divIcon({className:'pin'+(n>1?' cluster':''),html:'<span>'+(n>1?(city?(n<4?items.map(i=>i.rank).join(' · '):n+' spots'):n):p.rank??'')+'</span>',iconSize:[32,32]})}).addTo(markers);
       const icon=m.getElement();
       if(!icon) continue;
       icon.setAttribute('aria-label',label);

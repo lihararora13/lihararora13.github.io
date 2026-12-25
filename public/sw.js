@@ -6,7 +6,7 @@
      content-hashed or effectively immutable.
    - cities.json: stale-while-revalidate (small, changes daily).
    Bump VERSION when this file's logic changes; old caches are dropped. */
-const VERSION = 'vp-v1';
+const VERSION = 'vp-v3';
 const SHELL = VERSION + '-shell';
 const PAGES = VERSION + '-pages';
 const ASSETS = VERSION + '-assets';

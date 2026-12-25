@@ -49,7 +49,75 @@
     });
   }
 
-  if (standalone) return; // already the app; never nag
+  var button = document.getElementById('install-app');
+  function retire() {
+    if (button) button.hidden = true;
+    var banner = document.querySelector('.pwa-banner');
+    if (banner) banner.remove();
+  }
+  if (standalone) { retire(); return; } // already the app; never nag
+  window.addEventListener('appinstalled', retire);
+
+  // Keep the browser's install prompt for whichever is pressed first, the button or the banner.
+  var deferredPrompt = null;
+  function install(source) {
+    var prompt = deferredPrompt;
+    deferredPrompt = null; // a prompt can only be used once
+    // If the browser refuses to ask, show the steps instead of doing nothing.
+    var asked = new Promise(function (done) { done(prompt.prompt()); });
+    return asked.then(function () { return prompt.userChoice; }).then(function (choice) {
+      var yes = !!choice && choice.outcome === 'accepted';
+      track('install-' + source + (yes ? '-accepted' : '-dismissed'));
+      if (yes) retire();
+      return yes;
+    }, function () { help(); return false; });
+  }
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredPrompt = event;
+  });
+
+  var ua = window.navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isSafari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Android/.test(ua);
+
+  function steps() {
+    if (isIOS) return ['Tap the Share button', 'Choose <b>Add to Home Screen</b>', 'Tap Add'];
+    if (isSafari) return ['Open the <b>File</b> menu', 'Choose <b>Add to Dock</b>'];
+    if (/Android/.test(ua)) return ['Open your browser menu', 'Choose <b>Install</b> or <b>Add to Home screen</b>'];
+    if (/Firefox/.test(ua)) return ['Open vegan.place in Chrome, Edge or Safari', 'Press <b>Install app</b> there'];
+    return ['Open your browser menu', 'Look for <b>Install vegan.place</b>'];
+  }
+  function closeHelp(refocus) {
+    var open = document.querySelector('.install-help');
+    if (!open) return false;
+    open.remove();
+    if (refocus) button.focus();
+    return true;
+  }
+  function help() {
+    if (closeHelp(false)) return;
+    var box = document.createElement('div');
+    box.className = 'install-help';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'How to install vegan.place');
+    box.innerHTML = '<button class="pwa-close" type="button" aria-label="Close">&times;</button>' +
+      '<strong>Keep vegan.place handy</strong><ol><li>' + steps().join('</li><li>') + '</li></ol>' +
+      (isIOS ? '' : '<p>Already installed? Open it from your apps.</p>');
+    document.body.appendChild(box);
+    var close = box.querySelector('.pwa-close');
+    close.addEventListener('click', function () { closeHelp(true); });
+    close.focus();
+    track('install-help-shown');
+  }
+  if (button) {
+    button.addEventListener('click', function () { if (deferredPrompt) install('button'); else help(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeHelp(true); });
+    document.addEventListener('click', function (e) {
+      if (!button.contains(e.target) && !e.target.closest('.install-help')) closeHelp(false);
+    });
+  }
 
   function recentlyDismissed() {
     try {
@@ -65,7 +133,18 @@
     banner.remove();
   }
 
+  // Wait until somebody reaches the end of the page, so the banner never covers the map.
   function showBanner(html, onAction) {
+    var foot = document.querySelector('footer');
+    if (!foot || !('IntersectionObserver' in window)) return place(html, onAction);
+    new IntersectionObserver(function (seen, watch) {
+      if (!seen[0].isIntersecting) return;
+      watch.disconnect();
+      place(html, onAction);
+    }).observe(foot);
+  }
+
+  function place(html, onAction) {
     if (document.querySelector('.pwa-banner')) return;
     var banner = document.createElement('div');
     banner.className = 'pwa-banner';
@@ -84,33 +163,20 @@
   var CLOSE = '<button class="pwa-close" type="button" aria-label="Dismiss">&times;</button>';
 
   // Android / Chrome: real install prompt.
-  var deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', function (event) {
-    event.preventDefault();
-    deferredPrompt = event;
+  window.addEventListener('beforeinstallprompt', function () {
     showBanner(
       ICON +
       '<div class="pwa-text"><strong>Take the field guide with you</strong>' +
       '<span>Install vegan.place for offline city guides and one-tap access.</span></div>' +
       '<button class="pwa-action" type="button">Install</button>' + CLOSE,
       function (banner) {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function (choice) {
-          track(choice && choice.outcome === 'accepted'
-            ? 'install-banner-accepted' : 'install-banner-dismissed');
-          deferredPrompt = null;
-          banner.remove();
-        });
+        if (!deferredPrompt) { banner.remove(); help(); return; }
+        install('banner').then(function () { banner.remove(); });
       }
     );
   });
 
   // iOS Safari: no prompt API, explain the two taps.
-  var ua = window.navigator.userAgent || '';
-  var isIOS = /iPad|iPhone|iPod/.test(ua) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
   if (isIOS && isSafari) {
     // Small delay so it does not fight first paint; still this visit.
     setTimeout(function () {

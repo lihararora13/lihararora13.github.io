@@ -1,0 +1,71 @@
+// Dishes, seen from a seat at the table. Each is about 240 across, centred on its plate.
+import { C, bushes, clip, frond, group, lemon, line, oval, path, pick, rand, rect, tomato } from './kit.mjs';
+const sticks = (a = 34, b = -118) => { for (const [x, y] of [[132, b], [158, b + 38]]) { line(`M${a} -34L${x} ${y}`, C.rust, 9); line(`M${a} -35L${x - 2} ${y - 2}`, C.red, 5.4); for (let j = 0; j < 3; j++) { const t = 0.82 + j * 0.035; line(`M${a + (x - a) * t - 4} ${-34 + (y + 34) * t - 3}l7 6`, C.sun, 2.2); } } };
+const bowl = (c, band, food) => { food(); path('M-34 84L-30 104Q0 112 30 104L34 84Z', C.ink); const d = 'M-122 -20C-108 60 -60 92 0 92C60 92 108 60 122 -20C100 26 -100 26 -122 -20Z'; path(d, c); clip(d, () => { path('M-122 -20C-60 120 40 100 110 10L130 60L0 110L-130 60Z', band, 'none', 1, 'opacity=".35"'); }); line('M-122 -20C-100 26 100 26 122 -20', C.ivory, 5); line('M-112 6C-80 46 80 46 112 6', C.gold, 3); };
+export const DISH = {
+  ramen() {
+    sticks(); oval(0, -20, 124, 42, C.ink); oval(0, -21, 121, 40, C.ivory); oval(0, -20, 114, 35, C.brick); oval(0, -19, 111, 32, '#f08a35');
+    for (let i = 0; i < 17; i++) oval(rand(-90, 90), rand(-38, 4), rand(3, 8), rand(1.6, 3), C.gold);
+    for (let i = 0; i < 10; i++) { const x = rand(-66, 10), y = rand(-22, 2), d = `M${x - 26} ${y + 5}q18 -30 40 -5t30 -8`; line(d, C.rust, 6.5); line(d, C.sun, 4.4); }
+    group(-60, -34, 1, -8, 1, () => { rect(-22, -44, 21, 46, C.ink, 2); rect(-4, -50, 21, 50, C.pine, 2); });
+    for (const [x, y] of [[38, -26], [58, -18], [80, -28]]) group(x, y, 1, 0, 1, () => { path('M-13 -5L3 -9L14 -4V7L-1 12L-13 6Z', '#d8742a'); path('M-13 -5L3 -9L14 -4L-1 1Z', C.sand); path('M-1 1L14 -4V7L-1 12Z', '#e8923a'); });
+    group(26, -8, 1, 0, 1, () => { path('M-13 0Q-12 -13 0 -13T13 0Q0 5 -13 0Z', C.brown); rect(-4, 0, 8, 8, C.sand, 3); line('M-6 -7l4 4M4 -9l3 4', C.sand, 1.6); });
+    for (const [x, y, r] of [[-16, -40, -34], [4, -43, 14], [22, -40, 48]]) frond(x, y + 10, 0.36, r, C.leaf);
+    for (let i = 0; i < 22; i++) { const x = rand(-84, 88), y = rand(-34, 4); oval(x, y, 4.4, 2.8, C.leaf); oval(x, y, 2, 1.2, C.lime); }
+    bowl(C.rust, C.ink, () => {}); for (const x of [-66, -22, 22, 66]) group(x, 50 - (x / 22) ** 2 * 1.2, 1, -x * 0.35, 1, () => { oval(0, 0, 13, 13, C.ivory); oval(0, 0, 9, 9, C.rust); oval(0, 0, 4.4, 4.4, C.ivory); });
+  },
+  pizza() {
+    oval(0, 12, 146, 62, C.ink); oval(0, 8, 144, 60, C.ivory); oval(0, 4, 128, 51, C.brown); oval(0, 0, 128, 51, '#e79a3f'); oval(0, -2, 122, 47, '#f6b759'); for (let i = 0; i < 26; i++) { const a = rand(0, 6.28); oval(Math.cos(a) * 118, Math.sin(a) * 45 - 1, rand(3, 9), rand(2, 4), pick([C.brown, '#c86a28', '#ffd98a'])); }
+    oval(0, -2, 106, 39, C.rust); oval(0, -3, 104, 38, C.red); for (let i = 0; i < 9; i++) { const a = i * 2.4, d = Math.sqrt(i / 9) * 0.88; const x = Math.cos(a) * 92 * d, y = Math.sin(a) * 32 * d - 3; oval(x, y, rand(13, 21), rand(6, 9), C.sand, rand(-12, 12)); oval(x - 2, y - 2, 9, 3.6, C.ivory); }
+    for (const [x, y] of [[-58, -12], [52, -18], [18, 16], [-26, 18], [72, 6]]) group(x, y, 0.36, 0, 1, () => { oval(0, 0, 40, 21, C.rust); oval(0, -3, 37, 18, C.red); path('M-24 -6Q0 -18 24 -6Q18 -2 -22 -2Z', C.coral); for (const a of [-16, -4, 8, 18]) oval(a, 6, 3, 2, C.sun); });
+    for (const [x, y, r] of [[-6, -4, -60], [10, -8, 40], [-70, 8, 100], [58, -2, -20], [-34, -20, 20], [36, 20, 80]]) frond(x, y, 0.33, r, pick([C.pine, C.leaf]));
+    for (let i = 0; i < 26; i++) oval(rand(-88, 88), rand(-26, 22), 1.4, 1, C.ink); line('M-104 -20Q-30 -14 30 38M-34 -40Q0 0 104 8', C.brown, 2, 'opacity=".5"');
+  },
+  taco() {
+    oval(0, 44, 150, 34, C.ink); oval(0, 40, 148, 32, C.teal); oval(0, 37, 128, 25, C.sky);
+    const one = (x, y, s, r, shell, dark) => group(x, y, s, r, 1, () => { path('M-62 14Q-60 -56 6 -60Q66 -54 66 10Z', dark); for (let i = 0; i < 11; i++) oval(-46 + i * 9.4, -38 + ((i - 5) / 5) ** 2 * 25 + rand(-5, 4), rand(10, 15), rand(9, 14), pick([C.leaf, C.mint, C.pine])); for (let i = 0; i < 9; i++) group(-40 + i * 10, -36 + ((i - 4) / 4) ** 2 * 22, 1, rand(-40, 40), 1, () => rect(-8, -5, 16, 10, pick([C.brick, C.brown, C.red]), 3)); for (let i = 0; i < 7; i++) oval(-34 + i * 11, -46 + ((i - 3) / 3) ** 2 * 18, 5, 4, pick([C.rose, C.ivory, C.gold])); path('M-66 20Q-70 -34 -8 -36Q58 -34 62 18Q0 34 -66 20Z', shell); for (let i = 0; i < 15; i++) oval(rand(-52, 48), rand(-18, 18), rand(2, 6), rand(1.4, 3), dark); });
+    one(48, 6, 0.9, 8, '#ffc65c', '#e79332'); one(-14, 14, 1, -4, C.rose, '#d9556a'); lemon(-104, 26, 0.46, 20, C.leaf, C.lime); lemon(104, 34, 0.38, 60, C.leaf, C.lime); for (const [x, y, r] of [[78, 32, 60], [92, 42, 100], [-78, 44, -80]]) frond(x, y, 0.3, r, C.leaf);
+  },
+  donut() {
+    oval(0, 42, 146, 32, C.ink); oval(0, 38, 144, 30, C.ivory);
+    const one = (x, y, s, r, ice, bits) => group(x, y, s, r, 1, () => { oval(0, 6, 72, 42, C.brown); oval(0, 0, 72, 42, '#e79a3f'); path('M-66 -6C-66 -44 66 -44 66 -6C66 10 56 4 50 16C42 28 34 14 22 24C10 34 -2 20 -16 26C-30 34 -38 14 -48 18C-60 20 -62 8 -66 -6Z', ice); oval(0, -8, 20, 10, C.brown); oval(0, -5, 18, 7.4, '#f6b759'); for (let i = 0; i < 24; i++) { const a = rand(0, 6.28), d = rand(0.56, 0.9); group(Math.cos(a) * 56 * d, -8 + Math.sin(a) * 25 * d, 1, rand(0, 180), 1, () => rect(-4, -1.4, 8, 2.8, pick(bits), 1.4)); } });
+    one(56, 6, 0.86, 6, C.brown, [C.sand, C.gold]); one(-60, 4, 0.86, -6, C.lime, [C.ivory, C.pine]); one(0, 22, 1, 0, C.rose, [C.ivory, C.gold, C.teal, C.red]);
+  },
+  curry() { oval(0, -20, 124, 42, C.ink); oval(0, -21, 121, 40, C.gold); oval(0, -20, 112, 34, C.brick); oval(0, -19, 109, 31, '#f39a2c'); path('M-108 -24C-104 -78 -10 -84 6 -44C14 -22 -4 -4 -40 2C-80 6 -106 -4 -108 -24Z', C.ivory); for (let i = 0; i < 46; i++) oval(rand(-92, -6), rand(-56, -10), 3.4, 1.4, pick([C.sand, '#eadfb6']), rand(0, 90)); for (let i = 0; i < 11; i++) { const x = rand(12, 88), y = rand(-36, -2); oval(x, y, 9, 6, C.brown); oval(x - 1, y - 2, 8, 5, C.sun); } for (const [x, y, r] of [[-40, -48, -30], [-28, -48, 25], [40, -20, 60], [70, -24, -40]]) frond(x, y, 0.34, r, C.leaf); line('M20 -8q30 -14 62 -4', C.ivory, 4); bowl(C.teal, C.ink, () => {}); for (let x = -90; x <= 90; x += 20) group(x, 46 - (x / 24) ** 2 * 1.6, 1, -x * 0.35, 1, () => path('M0 -9L7 0L0 9L-7 0Z', C.gold)); },
+  salad() { bushes(0, -34, 30, 34, C.leaf); for (let i = 0; i < 18; i++) frond(rand(-88, 88), rand(-30, -8), rand(0.36, 0.6), rand(-60, 60), pick([C.pine, C.leaf, C.mint])); tomato(-56, -34, 0.62, -20); tomato(-16, -52, 0.5, 30); lemon(46, -44, 0.62, 12); for (let i = 0; i < 9; i++) { const x = rand(-6, 40), y = rand(-32, -14); oval(x, y, 8, 8, C.pine); oval(x - 1, y - 2, 6.4, 6.4, C.lime); } for (let i = 0; i < 6; i++) { oval(78 + i * 3, -26 - i * 4, 14, 18, '#c8284a', 30); oval(79 + i * 3, -28 - i * 4, 12, 16, C.pink, 30); } bowl(C.pine, C.ink, () => {}); for (let x = -90; x <= 90; x += 26) group(x, 44 - (x / 24) ** 2 * 1.6, 1, -x * 0.35, 1, () => { line('M0 -10V10', C.ivory, 2); for (const y of [-4, 4]) for (const k of [-1, 1]) group(0, y, 1, 0, k, () => path('M0 4Q-9 0 -7 -6Q-1 -4 0 4Z', C.ivory)); }); },
+  burger() {
+    oval(0, 50, 150, 30, C.ink); oval(0, 46, 148, 28, C.ivory); for (let i = 0; i < 13; i++) group(62 + rand(0, 56), 34 + rand(-16, 12), 1, rand(-70, 70), 1, () => { rect(-22, -5, 44, 10, '#e89a2f', 2); rect(-22, -5, 44, 5, C.sun, 2); });
+    group(-28, 0, 1, 0, 1, () => { path('M-74 40Q-74 56 -54 56H54Q74 56 74 40Z', '#d8842e'); rect(-76, 26, 152, 17, C.brown, 8); for (let i = 0; i < 14; i++) oval(rand(-68, 68), rand(29, 40), 3, 1.6, '#5f2b12'); path('M-78 26L-60 18H62L80 26L50 26L40 38L28 26Z', C.sun); rect(-72, 10, 144, 10, C.red, 5); path('M-84 10Q-70 -4 -58 8Q-44 -6 -30 8Q-14 -6 0 8Q16 -6 30 8Q44 -6 58 8Q72 -4 84 10Q70 20 56 13Q42 21 28 13Q14 21 0 13Q-14 21 -28 13Q-42 21 -56 13Q-70 20 -84 10Z', C.mint); path('M-76 2Q-76 -56 0 -56T76 2Z', '#e79a3f'); path('M-60 -20Q-44 -46 -8 -48Q-40 -36 -46 -14Z', '#f9c169'); for (let i = 0; i < 17; i++) oval(rand(-52, 52), rand(-46, -12), 3.6, 2, C.sand, rand(-40, 40)); });
+  },
+  sushi() {
+    path('M-140 26L-110 -14H140L116 26Z', C.brown); path('M-140 26H116V44H-140ZM116 26L140 -14V4L116 44Z', '#5f2b12');
+    const roll = (x, y, c, d) => { path(`M${x - 25} ${y - 13}V${y + 8}A25 13 0 0 0 ${x + 25} ${y + 8}V${y - 13}Z`, C.ink); oval(x, y - 13, 25, 13, C.ink); oval(x, y - 13, 21, 10.4, C.ivory); oval(x - 5, y - 14, 6, 4, c); oval(x + 6, y - 12, 6, 4, d); };
+    roll(-62, -18, C.lime, C.gold); roll(-4, -18, C.gold, C.red); roll(54, -18, C.lime, C.red); roll(-86, 12, C.red, C.lime); roll(-28, 12, C.lime, C.gold); roll(30, 12, C.red, C.lime);
+    group(94, 6, 1, 0, 1, () => { oval(0, 6, 17, 8, C.leaf); oval(-2, 2, 13, 7, C.mint); for (let i = 0; i < 5; i++) path(`M${-22 + i * 5} ${-10 - i * 3}q14 -12 26 -2q-12 12 -26 2Z`, i % 2 ? C.pink : C.rose); }); line('M-134 58L120 50', C.rust, 7); line('M-134 58L120 50', C.red, 3.6); line('M-128 72L126 60', C.rust, 7); line('M-128 72L126 60', C.red, 3.6);
+  },
+  dumplings() {
+    path('M-128 6V44Q-128 74 0 74T128 44V6Z', '#c98a3c'); path('M-128 26Q-128 58 0 58T128 26V34Q128 66 0 66T-128 34Z', C.brown); oval(0, 4, 130, 46, '#e2ad5c'); oval(0, 2, 118, 38, C.brown); oval(0, 5, 116, 36, '#f3d08c');
+    for (let i = 0; i < 4; i++) line(`M${-104 + i * 12} ${-6 + i * 11}H${104 - i * 12}`, '#d9a552', 2); for (const [x, y] of [[-62, -8], [0, -18], [62, -8], [-34, 18], [36, 18]]) group(x, y, 1.02, 0, 1, () => { oval(0, 10, 33, 14, '#cfa468'); path('M-33 6Q-32 -26 0 -31Q32 -26 33 6Q18 18 0 18T-33 6Z', C.ivory); path('M0 -31Q32 -26 33 6Q26 13 14 16Q22 -10 0 -31Z', C.sand); for (const a of [-18, -9, 0, 9, 18]) line(`M0 -30Q${a * 0.9} -22 ${a * 1.25} -9`, '#d9bd84', 2); oval(0, -30, 5, 3.4, '#d9bd84'); });
+    group(112, 58, 1, 0, 1, () => { oval(0, 4, 32, 14, C.ink); oval(0, 0, 30, 13, C.teal); oval(0, -1, 24, 9, C.brown); oval(-6, -2, 4, 2, C.red); oval(6, 0, 3, 2, C.leaf); });
+  },
+  falafel() {
+    oval(0, 34, 152, 42, C.ink); oval(0, 30, 150, 40, C.teal); oval(0, 27, 138, 34, C.ivory); group(-54, 12, 1, 0, 1, () => { oval(0, 8, 56, 24, C.blue); oval(0, 0, 56, 23, C.sky); oval(0, -1, 49, 18, C.sand); line('M-32 0q14 -14 34 -8t26 8q-20 12 -44 4', '#dcc082', 4); oval(4, 0, 13, 5, C.gold); for (let i = 0; i < 9; i++) oval(rand(-30, 34), rand(-10, 9), 2, 1.5, C.rust); });
+    for (const [x, y] of [[36, 8], [72, 2], [54, -18], [104, 14], [76, 26], [40, 32]]) { oval(x, y, 20, 17, C.brown); oval(x - 2, y - 3, 17, 14, '#a85a2a'); for (let i = 0; i < 6; i++) oval(x + rand(-12, 10), y + rand(-12, 6), 2, 1.6, pick([C.mint, C.gold])); } path('M-118 44Q-104 8 -58 28Q-74 60 -118 44Z', '#eab15a'); path('M-96 58Q-70 24 -26 48Q-52 70 -96 58Z', '#f6cd84'); tomato(10, 46, 0.36); frond(6, 0, 0.5, -10, C.leaf); frond(18, 4, 0.44, 40, C.pine); lemon(118, 36, 0.36, 20);
+  },
+  pasta() {
+    oval(0, 34, 150, 50, C.ink); oval(0, 30, 148, 48, C.ivory); oval(0, 24, 112, 33, '#eadcb8'); path('M-94 24Q-86 -34 0 -46Q86 -34 94 24Q40 50 0 50T-94 24Z', '#e8a33a'); for (let i = 0; i < 24; i++) { const x = rand(-66, 48), y = rand(-20, 34); line(`M${x - 20} ${y}q20 -${rand(12, 26).toFixed(0)} 42 0t${rand(-8, 14).toFixed(0)} 10`, i % 3 ? C.sun : '#c9801f', 4.6); }
+    path('M-46 -14Q-40 -44 0 -48Q42 -42 48 -12Q30 6 4 -2Q-20 10 -46 -14Z', C.red); path('M-34 -22Q-22 -42 4 -42Q-16 -32 -20 -14Z', C.coral); for (let i = 0; i < 9; i++) oval(rand(-52, 54), rand(-34, 22), rand(4, 8), rand(3, 6), pick([C.rust, C.ivory])); frond(-4, -36, 0.42, -28, C.leaf); frond(8, -36, 0.46, 24, C.pine); group(128, -14, 1, 24, 1, () => { rect(-3, 0, 6, 84, C.ink, 3); for (const x of [-9, -3, 3, 9]) rect(x - 1.4, -34, 2.8, 26, C.ink, 1); path('M-10 -10H10Q10 4 3 6H-3Q-10 4 -10 -10Z', C.ink); });
+  },
+  cake() {
+    oval(0, 56, 132, 26, C.ink); oval(0, 52, 130, 24, C.ivory); group(0, 0, 1.06, 0, 1, () => { path('M-84 14L70 -8V34L-84 50Z', C.brick); path('M-84 14L70 -8V2L-84 24ZM-84 34L70 14V22L-84 42Z', C.ivory); path('M-84 14L70 -8V-22L-84 -2Z', C.rose); path('M-84 -2L70 -22Q58 -58 12 -54Z', C.pink); path('M-84 -2L70 -22V-14Q50 0 44 -10Q34 4 20 -6Q8 10 -8 -2Q-24 14 -38 2Q-54 18 -84 10Z', C.rose); });
+    for (const [x, y, k] of [[0, -46, 1], [30, -46, 1.1], [18, -62, 1]]) group(x, y, k, 0, 1, () => { path('M-14 -4Q-13 -14 0 -13T14 -4Q12 12 0 18Q-12 12 -14 -4Z', C.red); path('M-12 -8L-2 -10L0 -20L4 -10L13 -9L4 -4H-5Z', C.leaf); for (const [a, b] of [[-6, 2], [5, 0], [0, 9]]) oval(a, b, 1.2, 2, C.sun); }); frond(44, -40, 0.34, 60, C.leaf); group(104, 40, 1, 12, 1, () => { rect(-2.6, -20, 5.2, 58, C.teal, 2); for (const x of [-7, 0, 7]) rect(x - 1.4, -46, 2.8, 22, C.teal, 1); path('M-8 -26H8Q8 -14 2 -13H-2Q-8 -14 -8 -26Z', C.teal); });
+  },
+  coffee() {
+    oval(-34, 56, 104, 24, C.ink); oval(-34, 52, 102, 22, C.ivory); line('M30 4Q76 -4 70 24T18 42', C.red, 13); path('M-96 -20Q-94 54 -58 58H-10Q26 54 28 -20Z', C.red); path('M4 -20H28Q26 54 -10 58H-22Q6 40 4 -20Z', C.rust); oval(-34, -20, 62, 20, C.ivory); oval(-34, -19, 55, 16, '#7a3a1c'); path('M-34 -7Q-66 -16 -58 -27Q-46 -32 -34 -23Q-22 -32 -10 -27Q-2 -16 -34 -7Z', C.sand);
+    group(84, 34, 1.05, -6, 1, () => { path('M-58 18Q-52 -34 0 -38Q52 -34 58 18Q46 30 36 14Q24 -4 0 -4T-36 14Q-46 30 -58 18Z', '#e08f34'); path('M-40 -18Q-22 -36 0 -38Q-14 -24 -14 -4Q-28 -2 -36 12ZM40 -18Q22 -36 0 -38Q14 -24 14 -4Q28 -2 36 12Z', '#f3b55a'); line('M-14 -4Q-14 -24 0 -38Q14 -24 14 -4M-36 12Q-38 -4 -42 -16M36 12Q38 -4 42 -16', C.brown, 2.4); });
+  },
+  dosa() {
+    path('M-140 40Q-60 6 60 10T140 38Q60 76 -20 72T-140 40Z', C.pine); path('M-128 40Q-50 18 60 20T128 38', 'none', C.mint, 2.6); group(-6, 14, 1, -7, 1, () => { path('M-120 10Q-124 -22 -100 -24H92Q118 -20 116 10Q114 24 92 24H-98Q-116 24 -120 10Z', '#e39a3c'); path('M-112 -8Q-108 -22 -96 -22H92Q108 -20 112 -6Q0 -18 -112 -8Z', '#f7c46c'); for (let i = 0; i < 30; i++) oval(rand(-100, 98), rand(-14, 18), rand(3, 9), 1.6, '#b9661f'); oval(104, 0, 13, 23, '#b9661f'); oval(104, 0, 8, 16, C.sun); });
+    for (const [x, y, c, d] of [[-78, 50, C.ivory, C.leaf], [-20, 58, C.red, C.gold], [38, 56, C.gold, C.brick]]) { oval(x, y + 6, 27, 14, C.ink); oval(x, y, 27, 13, '#c9d3cf'); oval(x, y - 1, 21, 9, c); oval(x - 5, y - 2, 5, 2, d); oval(x + 6, y + 1, 4, 2, d); }
+  },
+};

@@ -41,7 +41,7 @@ const method = Astro.url.pathname.startsWith('/methodology');
           <a href="/#regions">Regions</a>
           <a href="/methodology/" aria-current={method?'page':undefined}>How we pick</a>
         </nav>
-        <button class="btn surprise" id="surprise-me" type="button"><Icon name="dice"/>Surprise me</button>
+        <button class="btn install" id="install-app" type="button" aria-haspopup="dialog"><Icon name="install"/>Install app</button>
         <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><Icon name="menu" size={24}/><Icon name="close" size={24}/></button>
       </div>
     </header>
@@ -65,14 +65,6 @@ const method = Astro.url.pathname.startsWith('/methodology');
       document.addEventListener('click', event => toggle(menu.contains(event.target) && menu.getAttribute('aria-expanded')==='false'));
       document.addEventListener('keydown', event => {
         if (event.key==='Escape' && menu.getAttribute('aria-expanded')==='true') {toggle(false);menu.focus();}
-      });
-      document.querySelector('#surprise-me').addEventListener('click', async () => {
-        const rows = [...document.querySelectorAll('.panel-row')];
-        if (rows.length) { location.assign(rows[Math.floor(Math.random()*rows.length)].href);return; }
-        try {
-          const ids = await (await fetch('/cities.json')).json();
-          location.assign('/cities/'+ids[Math.floor(Math.random()*ids.length)]+'/');
-        } catch { location.assign('/#cities'); }
       });
     </script>
     <script is:inline>

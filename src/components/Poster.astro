@@ -1,0 +1,9 @@
+---
+import { linesOf } from '../lib/art.js';
+const { slug, title, country, link = true, eager = false } = Astro.props;
+const Tag = link ? 'a' : 'div', lines = linesOf(title), fit = Math.min(lines.length > 1 ? 15 : 22, 146 / Math.max(...lines.map((l) => l.length)));
+---
+<Tag class="poster" href={link ? `/cities/${slug}/` : undefined}>
+  <img src={`/art/posters/${slug}.webp`} srcset={`/art/posters/${slug}-s.webp 400w, /art/posters/${slug}.webp 720w`} sizes="(max-width:700px) 44vw, 400px" width="600" height="800" alt="" loading={eager ? 'eager' : 'lazy'}/>
+  <span class="poster-words" aria-hidden={link ? undefined : 'true'}><small>{country}</small><strong style={`--fit:${fit.toFixed(1)}cqw`}>{lines.map((l, i) => <>{i > 0 && <br/>}{l}</>)}</strong></span>
+</Tag>

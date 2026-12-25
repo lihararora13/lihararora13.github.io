@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import Poster from '../components/Poster.astro';
+import { linesOf, POSTERS } from '../lib/art.js';
 import { getCollection } from 'astro:content';
 import { REGIONS, regionOf, regionSlug } from '../lib/regions';
 
@@ -21,16 +23,46 @@ const sorted = live.map(c=>({...c.data,slug:c.id.replace(/\.mdx?$/,''),region:re
       <h1>The best vegan<br/> food in <em>every city.<svg aria-hidden="true" viewBox="0 0 280 19" preserveAspectRatio="none"><path d="M2 15Q104 -11 277 10Q280 12 275 13Q125 1 4 18Z"/></svg></em></h1>
       <p class="strap">Short lists, strong opinions, zero filler.</p>
       <div class="search-actions">
-        <form class="search" role="search" action="/#cities">
+        <form class="search seek" role="search" action="/#map">
           <Icon name="search" size={25}/>
-          <input id="city-search" type="search" placeholder="Search a city…" autocomplete="off" aria-label="Search cities" aria-expanded="false" aria-controls="suggestions" role="combobox" aria-autocomplete="list"/>
+          <input id="city-search" type="search" placeholder="Search a city, dish or spot…" autocomplete="off" aria-label="Search cities, dishes and spots" aria-expanded="false" aria-controls="suggestions" role="combobox" aria-autocomplete="list"/>
           <button aria-label="Search" type="submit"><Icon name="arrow" size={24}/></button>
-          <div id="suggestions" role="listbox" aria-label="Matching cities" hidden></div>
+          <div class="suggestions" id="suggestions" role="listbox" aria-label="Matches" hidden></div>
         </form>
         <a class="map-link" href="/#map"><Icon name="map" size={22}/> View map</a>
       </div>
     </div>
     <img class="art" src="/art/bowl.webp" width="740" height="520" fetchpriority="high" alt=""/>
+  </section>
+  <section id="map" class="world" aria-label="Map of every city">
+    <div class="world-bar">
+      <h2>Where to?</h2>
+      <form class="search seek" role="search" action="/#map">
+        <Icon name="search" size={21}/>
+        <input id="map-search" type="search" placeholder="Try “ramen in Tokyo”" autocomplete="off" aria-label="Search the map" aria-expanded="false" aria-controls="map-suggestions" role="combobox" aria-autocomplete="list"/>
+        <button aria-label="Search the map" type="submit"><Icon name="arrow" size={20}/></button>
+        <div class="suggestions" id="map-suggestions" role="listbox" aria-label="Matches" hidden></div>
+      </form>
+      <div class="world-chips">
+        <button class="chip near" id="near" type="button"><Icon name="near" size={18}/> Near me</button>
+        <button class="chip" id="veg" type="button" aria-pressed="false">Fully vegan</button>
+        <button class="chip" id="cheap" type="button" aria-pressed="false">Cheap eats</button>
+        <button class="chip" id="dish" type="button" aria-pressed="true" hidden></button>
+      </div>
+    </div>
+    <div class="world-frame">
+      <div id="world" class="atlas"></div>
+      <svg id="route" aria-hidden="true"></svg>
+      <aside id="card" aria-live="polite" hidden></aside>
+      <button class="chip" id="out" type="button" hidden>Whole world</button>
+    </div>
+    <p class="world-say" id="say" role="status"></p>
+  </section>
+  <section id="posters" class="wrap posters">
+    <div class="heading"><h2>Fresh off the press</h2><i></i></div>
+    <div class="poster-wall">
+      {POSTERS.map(slug => { const c = sorted.find(x => x.slug === slug); return c && <Poster {...c}/>; })}
+    </div>
   </section>
   <section id="regions" class="wrap regions">
     <div class="heading"><h2>Explore by region</h2><i></i>
@@ -51,10 +83,10 @@ const sorted = live.map(c=>({...c.data,slug:c.id.replace(/\.mdx?$/,''),region:re
   <section id="cities" class="directory">
     <div class="wrap">
       <div class="heading">
-        <h2>Cities</h2>
-        <div class="view-toggle" role="group" aria-label="View as map or list">
-          <button id="view-list" aria-pressed="true"><Icon name="list" size={17}/> List</button>
-          <button id="view-map" aria-pressed="false"><Icon name="map" size={17}/> Map</button>
+        <h2>Every city</h2>
+        <div class="view-toggle" role="group" aria-label="Show cities as posters or a list">
+          <button id="view-wall" aria-pressed="true"><Icon name="wall" size={17}/> Posters</button>
+          <button id="view-list" aria-pressed="false"><Icon name="list" size={17}/> List</button>
         </div>
       </div>
       <div class="filters">
@@ -63,11 +95,10 @@ const sorted = live.map(c=>({...c.data,slug:c.id.replace(/\.mdx?$/,''),region:re
           {['All',...REGIONS].map(r=><button class="chip" aria-pressed={String(r==='All')} data-region={r}>{r}</button>)}
         </div>
       </div>
-      <div class="atlas" id="world-map" hidden></div>
-      <nav id="panel-list" aria-label="Cities">
+      <nav id="panel-list" class="wall" aria-label="Cities">
         {sorted.map(c=>(
-          <a class="panel-row" href={`/cities/${c.slug}/`} data-region={c.region} data-lat={c.lat} data-lng={c.lng}>
-            <div><h3>{c.title}</h3><span>{c.country}</span></div>
+          <a class="panel-row" hidden href={`/cities/${c.slug}/`} data-slug={c.slug} data-region={c.region} data-lat={c.lat} data-lng={c.lng}>
+            <img src={`/art/posters/${c.slug}-s.webp`} width="400" height="533" alt="" loading="lazy"/><div><h3 style={`--fit:${Math.min(20, 140 / Math.max(...linesOf(c.title).map(l => l.length))).toFixed(1)}cqw`}>{c.title}</h3><span>{c.country}</span></div>
             <small>{spotsByCity.get(c.slug) ?? 0} spots</small><Icon name="diagonal" size={17}/>
           </a>
         ))}
@@ -76,5 +107,5 @@ const sorted = live.map(c=>({...c.data,slug:c.id.replace(/\.mdx?$/,''),region:re
       <button id="more" class="btn" hidden>Show more <Icon name="down" size={16}/></button>
     </div>
   </section>
-  <script>import '../scripts/directory.js';</script>
+  <script>import '../scripts/directory.js';import '../scripts/world.js';</script>
 </Base>

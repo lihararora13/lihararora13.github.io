@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { dishOf } from '../../lib/art.js';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -14,6 +15,8 @@ const { spot } = Astro.props;
 const { Content } = await render(spot);
 const cities = await getCollection('cities');
 const city = cities.find((c) => c.id.replace(/\.mdx?$/, '') === spot.data.city);
+const dish = dishOf({ name: spot.data.name, cuisine: spot.data.cuisine, dishes: spot.data.whatToOrder });
+const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${spot.data.name}, ${spot.data.address}`)}`;
 const priceMarks = (n) => '$'.repeat(n);
 const verified = spot.data.lastVerified.toISOString().slice(0, 10);
 ---
@@ -32,7 +35,9 @@ const verified = spot.data.lastVerified.toISOString().slice(0, 10);
     </p>
   </div>
   <aside class="receipt">
-    <img src="/art/market.webp" width="480" height="186" alt=""/>
+    <div class="receipt-art">
+      <img src={`/art/food/${dish}.webp`} width="480" height="186" alt=""/>
+    </div>
   <dl class="facts">
     <div><dt>Cuisine</dt><dd>{spot.data.cuisine.join(', ')}</dd></div>
     <div><dt>Neighborhood</dt><dd>{spot.data.neighborhood}</dd></div>
@@ -41,7 +46,9 @@ const verified = spot.data.lastVerified.toISOString().slice(0, 10);
     <div><dt>Last checked</dt><dd>{verified}</dd></div>
   </dl>
 
+    <div class="spot-map-wrap"><div id="spot-map" class="atlas" data-lat={spot.data.lat} data-lng={spot.data.lng} data-name={spot.data.name} data-rank={spot.data.rank} aria-label={`Map showing ${spot.data.name}`}></div></div>
     <div class="btn-row">
+      <a class="btn plain" href={directions} target="_blank" rel="noopener">Get directions</a>
       <button class="btn" id="tasted-btn" data-slug={spot.id.replace(/\.mdx?$/, '')}>Been here? Mark it tasty</button>
     </div>
   </aside>
@@ -64,11 +71,14 @@ const verified = spot.data.lastVerified.toISOString().slice(0, 10);
 
   </div></div>
   <script>
+    import { atlas } from '../../scripts/maps.js';
+    const spot = document.getElementById('spot-map');
+    atlas(spot, [{ lat: +spot.dataset.lat, lng: +spot.dataset.lng, name: spot.dataset.name, rank: spot.dataset.rank, label: '', href: location.pathname }], true).catch(() => { spot.parentElement.hidden = true; });
     const btn = document.getElementById('tasted-btn');
     const slug = btn.dataset.slug;
     const paint = () => {
       const has = window.VP.has(slug);
-      btn.textContent = has ? '✓ Tasty — undo' : 'Been here? Mark it tasty';
+      btn.textContent = has ? '✓ Tasty (undo)' : 'Been here? Mark it tasty';
       btn.classList.toggle('solid', has);
       btn.setAttribute('aria-pressed',String(has));
     };
